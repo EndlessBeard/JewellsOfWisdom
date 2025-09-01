@@ -83,6 +83,11 @@ document.querySelector('#app').innerHTML = `
           <!-- Logo will be placed here -->
         </div>
       </div>
+      
+      <!-- Sliding Information Window -->
+      <div id="window-container">
+        <!-- Windows will be dynamically created here -->
+      </div>
     </div>
   </div>
 `;
@@ -140,13 +145,137 @@ function positionCards() {
   return cards;
 }
 
+// Card information data
+const cardData = {
+  1: {
+    title: "The Mystic Path",
+    meaning: "New beginnings and spiritual awakening await you.",
+    guidance: "Trust your intuition and embrace the unknown. This card signals the start of a transformative journey."
+  },
+  2: {
+    title: "The Inner Light", 
+    meaning: "Wisdom and enlightenment guide your way.",
+    guidance: "Look within for answers. Your inner wisdom holds the key to resolving current challenges."
+  },
+  3: {
+    title: "The Sacred Balance",
+    meaning: "Harmony between mind, body, and spirit is essential.",
+    guidance: "Seek balance in all aspects of life. Neither excess nor deprivation will serve you now."
+  },
+  4: {
+    title: "The Hidden Truth",
+    meaning: "Secrets and hidden knowledge are about to be revealed.",
+    guidance: "Pay attention to subtle signs and synchronicities. The universe is speaking to you."
+  },
+  5: {
+    title: "The Golden Dawn",
+    meaning: "Success and prosperity are within reach.",
+    guidance: "Your efforts are about to bear fruit. Remain focused and maintain your positive energy."
+  }
+};
+
+// Track current window and card
+let currentWindow = null;
+let currentCard = null;
+let windowCounter = 0;
+
+// Create a new info window
+function createInfoWindow(cardNumber) {
+  const windowId = `info-window-${++windowCounter}`;
+  const cardInfo = cardData[cardNumber];
+  
+  const windowHTML = `
+    <div class="info-window" id="${windowId}">
+      <div class="info-content">
+        <div class="info-header">
+          <h2>${cardInfo.title}</h2>
+          <button class="close-btn" onclick="hideAllWindows()">×</button>
+        </div>
+        <div class="info-body">
+          <div class="card-meaning">
+            <h3>Meaning</h3>
+            <p>${cardInfo.meaning}</p>
+          </div>
+          <div class="card-guidance">
+            <h3>Guidance</h3>
+            <p>${cardInfo.guidance}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  const container = document.getElementById('window-container');
+  container.insertAdjacentHTML('beforeend', windowHTML);
+  
+  const newWindow = document.getElementById(windowId);
+  
+  // Force initial position off-screen right and ensure it's rendered
+  newWindow.style.right = '-280px';
+  
+  // Force a reflow to ensure the initial position is set
+  newWindow.offsetHeight;
+  
+  // Slide in from right after ensuring position is set
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      newWindow.style.right = '55px';
+    });
+  });
+  
+  return newWindow;
+}
+
+// Destroy window when animation completes
+function destroyWindow(windowElement) {
+  if (windowElement && windowElement.parentNode) {
+    windowElement.parentNode.removeChild(windowElement);
+  }
+}
+
+// Sliding window functionality
+function showCardInfo(cardNumber) {
+  // If same card, do nothing
+  if (currentCard === cardNumber) {
+    return;
+  }
+  
+  // If there's a current window, slide it out to the left
+  if (currentWindow) {
+    const oldWindow = currentWindow;
+    oldWindow.style.right = '390px'; // Slide out to left
+    
+    // Destroy old window after exit animation
+    setTimeout(() => {
+      destroyWindow(oldWindow);
+    }, 500);
+  }
+  
+  // Create and show new window from right
+  currentWindow = createInfoWindow(cardNumber);
+  currentCard = cardNumber;
+}
+
+function hideAllWindows() {
+  if (currentWindow) {
+    currentWindow.style.right = '-280px'; // Slide out to right
+    const windowToDestroy = currentWindow;
+    
+    setTimeout(() => {
+      destroyWindow(windowToDestroy);
+    }, 500);
+    
+    currentWindow = null;
+    currentCard = null;
+  }
+}
+
 // Initialize the layout
 const cards = positionCards();
 
 // Add click handlers for cards
 cards.forEach((card, index) => {
   card.addEventListener('click', () => {
-    console.log(`Tarot card ${index + 1} clicked`);
-    // Add card selection logic here
+    showCardInfo(index + 1);
   });
 });

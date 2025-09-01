@@ -168,7 +168,10 @@ body {
     width: 390px !important;
     max-width: 390px !important;
     min-height: 844px;
-    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    background-image: url('/linen-texture.jpg') !important;
+    background-size: auto;
+    background-repeat: repeat;
+    background-position: top left;
     border-radius: 10px;
     overflow: hidden;
   }

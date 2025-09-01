@@ -24,7 +24,10 @@ body {
   margin: 0 auto;
   border: 2px solid #646cff;
   box-sizing: border-box;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  background-image: url('/linen-texture.jpg');
+  background-size: auto;
+  background-repeat: repeat;
+  background-position: top left;
 }
 
 #app {

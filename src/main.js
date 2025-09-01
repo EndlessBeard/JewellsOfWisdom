@@ -113,8 +113,17 @@ function positionCards() {
     const angle = Math.PI -   (i * Math.PI/4); // 180°, 135°, 90°, 45°, 0°
     
     // Calculate position relative to container center
-    const x = centerX + Math.cos(angle) * radius - 30; // -30 to center the card (half card width)
-    const y = centerY - Math.sin(angle) * radius - 50; // -50 to center the card (half card height)
+    let adjustedRadius = radius;
+    let adjustedY = centerY;
+    
+    // Adjust positioning for cards 2 and 4 (indices 1 and 3)
+    if (i === 1 || i === 3) {
+      adjustedRadius = radius - 5; // Move closer to center
+      adjustedY = centerY - 20; // Move slightly higher
+    }
+    
+    const x = centerX + Math.cos(angle) * adjustedRadius - 30; // -30 to center the card (half card width)
+    const y = adjustedY - Math.sin(angle) * adjustedRadius - 50; // -50 to center the card (half card height)
     
     // Position the card
     card.style.position = 'absolute';

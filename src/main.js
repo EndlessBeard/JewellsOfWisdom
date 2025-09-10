@@ -1,12 +1,46 @@
 import './style.css'
 
-// Create temporary graphics using Canvas
+// Card creation system - flexible for different card types
+function createAboutUsCard() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 60;
+  canvas.height = 100;
+  canvas.className = 'tarot-card about-card';
+  canvas.dataset.cardType = 'aboutUs';
+  
+  const ctx = canvas.getContext('2d');
+  
+  // About Us card background - distinct styling
+  ctx.fillStyle = '#ffe082';
+  ctx.fillRect(0, 0, 60, 100);
+  
+  // Card border
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1, 1, 58, 98);
+  
+  // About Us icon/symbol
+  ctx.fillStyle = '#2c1810';
+  ctx.font = '16px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('👤', 30, 35);
+  
+  // About Us text
+  ctx.fillStyle = '#2c1810';
+  ctx.font = 'bold 8px Arial';
+  ctx.fillText('ABOUT', 30, 55);
+  ctx.fillText('US', 30, 65);
+  
+  return canvas;
+}
+
 function createTarotCard(cardNumber) {
   const canvas = document.createElement('canvas');
   canvas.width = 60;
   canvas.height = 100;
   canvas.className = 'tarot-card';
   canvas.dataset.cardNumber = cardNumber;
+  canvas.dataset.cardType = 'tarot';
   
   const ctx = canvas.getContext('2d');
   
@@ -92,6 +126,29 @@ document.querySelector('#app').innerHTML = `
   </div>
 `;
 
+// Card configuration system
+const cardTypes = {
+  aboutUs: {
+    createCard: () => createAboutUsCard(),
+    showInfo: () => showAboutUsWindow(),
+    title: 'About Us'
+  },
+  tarot: {
+    createCard: (cardNumber) => createTarotCard(cardNumber),
+    showInfo: (cardNumber) => showCardInfo(cardNumber),
+    title: (cardNumber) => cardData[cardNumber]?.title || `Card ${cardNumber}`
+  }
+};
+
+// Card layout configuration
+const cardLayout = [
+  { type: 'aboutUs' },
+  { type: 'tarot', number: 1 },
+  { type: 'tarot', number: 2 },
+  { type: 'tarot', number: 3 },
+  { type: 'tarot', number: 4 }
+];
+
 // Position cards around the top half of the circle
 function positionCards() {
   const container = document.getElementById('cards-container');
@@ -101,73 +158,106 @@ function positionCards() {
   const logo = createCircularLogo();
   logoContainer.appendChild(logo);
   
-  // Create and position 5 tarot cards around the top half
+  // Create and position cards based on layout configuration
   const cards = [];
-  const radius = 140; // Increased distance from center for wider spread
-  
-  // Get actual container dimensions and calculate center
+  const radius = 140;
   const containerRect = container.getBoundingClientRect();
-  const centerX = containerRect.width / 2; // Dynamic center X
-  const centerY = 200; // Moved down from 180 to bring cards slightly lower
-  
-  for (let i = 0; i < 5; i++) {
-    const card = createTarotCard(i + 1);
+  const centerX = containerRect.width / 2;
+  const centerY = 200;
+
+  cardLayout.forEach((cardConfig, i) => {
+    const cardType = cardTypes[cardConfig.type];
+    let card;
     
-    // Calculate angle for each card (from 180° to 0°, arching over the top)
-    // Start at 180° (9 o'clock) and move to 0° (3 o'clock)
-    const angle = Math.PI -   (i * Math.PI/4); // 180°, 135°, 90°, 45°, 0°
-    
-    // Calculate position relative to container center
-    let adjustedRadius = radius;
-    let adjustedY = centerY;
-    
-    // Adjust positioning for cards 2 and 4 (indices 1 and 3)
-    if (i === 1 || i === 3) {
-      adjustedRadius = radius - 5; // Move closer to center
-      adjustedY = centerY - 20; // Move slightly higher
+    if (cardConfig.type === 'aboutUs') {
+      card = cardType.createCard();
+      card.title = cardType.title;
+    } else if (cardConfig.type === 'tarot') {
+      card = cardType.createCard(cardConfig.number);
+      card.title = cardType.title(cardConfig.number);
     }
     
-    const x = centerX + Math.cos(angle) * adjustedRadius - 30; // -30 to center the card (half card width)
-    const y = adjustedY - Math.sin(angle) * adjustedRadius - 50; // -50 to center the card (half card height)
-    
-    // Position the card
+    const angle = Math.PI - (i * Math.PI/4);
+    let adjustedRadius = radius;
+    let adjustedY = centerY;
+    if (i === 1 || i === 3) {
+      adjustedRadius = radius - 5;
+      adjustedY = centerY - 20;
+    }
+    const x = centerX + Math.cos(angle) * adjustedRadius - 30;
+    const y = adjustedY - Math.sin(angle) * adjustedRadius - 50;
     card.style.position = 'absolute';
     card.style.left = x + 'px';
     card.style.top = y + 'px';
-    
-    // Keep cards vertically oriented (no rotation)
     card.style.transform = 'rotate(0deg)';
+    
+    // Add click handler based on card type
+    card.addEventListener('click', () => {
+      if (cardConfig.type === 'aboutUs') {
+        cardType.showInfo();
+      } else if (cardConfig.type === 'tarot') {
+        cardType.showInfo(cardConfig.number);
+      }
+    });
     
     container.appendChild(card);
     cards.push(card);
-  }
+  });
   
   return cards;
+}
+
+// Show About Us info window (same animation/placement as card info)
+function showAboutUsWindow() {
+  hideAllWindows();
+  const windowId = `aboutus-window`;
+  const windowHTML = `
+    <div class="info-window aboutus-info-window" id="${windowId}">
+      <div class="info-content">
+        <div class="info-header">
+          <h2>About Us</h2>
+          <button class="close-btn" onclick="hideAllWindows()">×</button>
+        </div>
+        <div class="info-body">
+          <div class="about-section"><strong>My background/credentials</strong><br><span class="about-placeholder">[Add background/credentials here]</span></div>
+          <div class="about-section"><strong>Mission</strong><br><span class="about-placeholder">[Add mission here]</span></div>
+          <div class="about-section"><strong>Vision</strong><br><span class="about-placeholder">[Add vision here]</span></div>
+          <div class="about-section"><strong>Values</strong><br><span class="about-placeholder">[Add values here]</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const container = document.getElementById('window-container');
+  container.insertAdjacentHTML('beforeend', windowHTML);
+  const win = document.getElementById(windowId);
+  win.style.right = '-280px';
+  win.offsetHeight;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      win.style.right = '55px';
+    });
+  });
+  currentWindow = win;
 }
 
 // Card information data
 const cardData = {
   1: {
-    title: "The Mystic Path",
-    meaning: "New beginnings and spiritual awakening await you.",
-    guidance: "Trust your intuition and embrace the unknown. This card signals the start of a transformative journey."
-  },
-  2: {
     title: "The Inner Light", 
     meaning: "Wisdom and enlightenment guide your way.",
     guidance: "Look within for answers. Your inner wisdom holds the key to resolving current challenges."
   },
-  3: {
+  2: {
     title: "The Sacred Balance",
     meaning: "Harmony between mind, body, and spirit is essential.",
     guidance: "Seek balance in all aspects of life. Neither excess nor deprivation will serve you now."
   },
-  4: {
+  3: {
     title: "The Hidden Truth",
     meaning: "Secrets and hidden knowledge are about to be revealed.",
     guidance: "Pay attention to subtle signs and synchronicities. The universe is speaking to you."
   },
-  5: {
+  4: {
     title: "The Golden Dawn",
     meaning: "Success and prosperity are within reach.",
     guidance: "Your efforts are about to bear fruit. Remain focused and maintain your positive energy."
@@ -272,10 +362,3 @@ function hideAllWindows() {
 
 // Initialize the layout
 const cards = positionCards();
-
-// Add click handlers for cards
-cards.forEach((card, index) => {
-  card.addEventListener('click', () => {
-    showCardInfo(index + 1);
-  });
-});

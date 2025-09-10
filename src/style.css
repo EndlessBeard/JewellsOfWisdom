@@ -1,3 +1,69 @@
+/* About Us info window (inherits info-window, but can be styled further) */
+.aboutus-info-window {
+  border: 3px solid #ffe082;
+  box-shadow: 0 8px 32px rgba(255,224,130,0.15), 0 8px 32px rgba(0,0,0,0.45);
+}
+
+.about-section {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d4af37;
+}
+.about-section:last-child {
+  border-bottom: none;
+}
+.about-placeholder {
+  color: #bfae8e;
+  font-style: italic;
+}
+/* About Us Window (replaces first card) */
+.about-us-window {
+  position: absolute;
+  left: 50%;
+  top: 60px;
+  transform: translate(-50%, 0);
+  width: 320px;
+  min-height: 260px;
+  background: rgba(44, 24, 16, 0.97);
+  border-radius: 22px;
+  border: 3px solid #d4af37;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.45);
+  z-index: 1100;
+  padding: 22px 18px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  font-family: inherit;
+  color: #f7e7c1;
+  font-size: 1.08rem;
+  animation: aboutUsAppear 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+}
+
+.about-us-window h2 {
+  margin: 0 0 12px 0;
+  font-size: 1.35rem;
+  color: #ffe082;
+  text-align: center;
+  letter-spacing: 0.04em;
+}
+
+.about-section {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d4af37;
+}
+.about-section:last-child {
+  border-bottom: none;
+}
+.about-placeholder {
+  color: #bfae8e;
+  font-style: italic;
+}
+
+@keyframes aboutUsAppear {
+  from { opacity: 0; transform: translate(-50%, 30px) scale(0.95); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
 :root {
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;

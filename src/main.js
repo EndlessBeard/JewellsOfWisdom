@@ -34,6 +34,71 @@ function createAboutUsCard() {
   return canvas;
 }
 
+function createAuthorCard() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 60;
+  canvas.height = 100;
+  canvas.className = 'tarot-card author-card';
+  canvas.dataset.cardType = 'author';
+  
+  const ctx = canvas.getContext('2d');
+  
+  // Author card background - distinct styling
+  ctx.fillStyle = '#8e5a3c';
+  ctx.fillRect(0, 0, 60, 100);
+  
+  // Card border
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1, 1, 58, 98);
+  
+  // Author icon/symbol
+  ctx.fillStyle = '#f7e7c1';
+  ctx.font = '16px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('📚', 30, 35);
+  
+  // Author text
+  ctx.fillStyle = '#f7e7c1';
+  ctx.font = 'bold 8px Arial';
+  ctx.fillText('AUTHOR', 30, 55);
+  ctx.fillText('WORKS', 30, 65);
+  
+  return canvas;
+}
+
+function createServicesCard() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 60;
+  canvas.height = 100;
+  canvas.className = 'tarot-card services-card';
+  canvas.dataset.cardType = 'services';
+  
+  const ctx = canvas.getContext('2d');
+  
+  // Services card background - distinct styling
+  ctx.fillStyle = '#6a4c93';
+  ctx.fillRect(0, 0, 60, 100);
+  
+  // Card border
+  ctx.strokeStyle = '#d4af37';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(1, 1, 58, 98);
+  
+  // Services icon/symbol
+  ctx.fillStyle = '#f7e7c1';
+  ctx.font = '16px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText('🔮', 30, 35);
+  
+  // Services text
+  ctx.fillStyle = '#f7e7c1';
+  ctx.font = 'bold 7px Arial';
+  ctx.fillText('SERVICES', 30, 55);
+  
+  return canvas;
+}
+
 function createTarotCard(cardNumber) {
   const canvas = document.createElement('canvas');
   canvas.width = 60;
@@ -133,6 +198,16 @@ const cardTypes = {
     showInfo: () => showAboutUsWindow(),
     title: 'About Us'
   },
+  author: {
+    createCard: () => createAuthorCard(),
+    showInfo: () => showAuthorWindow(),
+    title: 'Author'
+  },
+  services: {
+    createCard: () => createServicesCard(),
+    showInfo: () => showServicesWindow(),
+    title: 'Services'
+  },
   tarot: {
     createCard: (cardNumber) => createTarotCard(cardNumber),
     showInfo: (cardNumber) => showCardInfo(cardNumber),
@@ -143,8 +218,8 @@ const cardTypes = {
 // Card layout configuration
 const cardLayout = [
   { type: 'aboutUs' },
-  { type: 'tarot', number: 1 },
-  { type: 'tarot', number: 2 },
+  { type: 'author' },
+  { type: 'services' },
   { type: 'tarot', number: 3 },
   { type: 'tarot', number: 4 }
 ];
@@ -172,6 +247,12 @@ function positionCards() {
     if (cardConfig.type === 'aboutUs') {
       card = cardType.createCard();
       card.title = cardType.title;
+    } else if (cardConfig.type === 'author') {
+      card = cardType.createCard();
+      card.title = cardType.title;
+    } else if (cardConfig.type === 'services') {
+      card = cardType.createCard();
+      card.title = cardType.title;
     } else if (cardConfig.type === 'tarot') {
       card = cardType.createCard(cardConfig.number);
       card.title = cardType.title(cardConfig.number);
@@ -194,6 +275,10 @@ function positionCards() {
     // Add click handler based on card type
     card.addEventListener('click', () => {
       if (cardConfig.type === 'aboutUs') {
+        cardType.showInfo();
+      } else if (cardConfig.type === 'author') {
+        cardType.showInfo();
+      } else if (cardConfig.type === 'services') {
         cardType.showInfo();
       } else if (cardConfig.type === 'tarot') {
         cardType.showInfo(cardConfig.number);
@@ -223,6 +308,80 @@ function showAboutUsWindow() {
           <div class="about-section"><strong>Mission</strong><br><span class="about-placeholder">[Add mission here]</span></div>
           <div class="about-section"><strong>Vision</strong><br><span class="about-placeholder">[Add vision here]</span></div>
           <div class="about-section"><strong>Values</strong><br><span class="about-placeholder">[Add values here]</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const container = document.getElementById('window-container');
+  container.insertAdjacentHTML('beforeend', windowHTML);
+  const win = document.getElementById(windowId);
+  win.style.right = '-280px';
+  win.offsetHeight;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      win.style.right = '55px';
+    });
+  });
+  currentWindow = win;
+}
+
+// Show Author info window (same animation/placement as card info)
+function showAuthorWindow() {
+  hideAllWindows();
+  const windowId = `author-window`;
+  const windowHTML = `
+    <div class="info-window author-info-window" id="${windowId}">
+      <div class="info-content">
+        <div class="info-header">
+          <h2>Author</h2>
+          <button class="close-btn" onclick="hideAllWindows()">×</button>
+        </div>
+        <div class="info-body">
+          <div class="author-section">
+            <strong>Fiction</strong>
+            <div class="subsection">• Children</div>
+            <div class="subsection">• Adults</div>
+          </div>
+          <div class="author-section"><strong>Nonfiction</strong><br><span class="author-placeholder">[Nonfiction works]</span></div>
+          <div class="author-section"><strong>Blog</strong><br><span class="author-placeholder">[Blog information]</span></div>
+          <div class="author-section"><strong>Subscription</strong><br><span class="author-placeholder">$10/mo?</span></div>
+        </div>
+      </div>
+    </div>
+  `;
+  const container = document.getElementById('window-container');
+  container.insertAdjacentHTML('beforeend', windowHTML);
+  const win = document.getElementById(windowId);
+  win.style.right = '-280px';
+  win.offsetHeight;
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      win.style.right = '55px';
+    });
+  });
+  currentWindow = win;
+}
+
+// Show Services info window (same animation/placement as card info)
+function showServicesWindow() {
+  hideAllWindows();
+  const windowId = `services-window`;
+  const windowHTML = `
+    <div class="info-window services-info-window" id="${windowId}">
+      <div class="info-content">
+        <div class="info-header">
+          <h2>Metaphysical, Coaching, & Officiant Services</h2>
+          <button class="close-btn" onclick="hideAllWindows()">×</button>
+        </div>
+        <div class="info-body">
+          <div class="services-section"><strong>Astrology</strong><br><span class="services-placeholder">[Astrology services]</span></div>
+          <div class="services-section"><strong>Tarot</strong><br><span class="services-placeholder">[Tarot readings]</span></div>
+          <div class="services-section"><strong>Past Life Regression</strong><br><span class="services-placeholder">[Past life regression services]</span></div>
+          <div class="services-section"><strong>Workshops</strong><br><span class="services-placeholder">[Workshop offerings]</span></div>
+          <div class="services-section"><strong>Retreat</strong><br><span class="services-placeholder">[Retreat information]</span></div>
+          <div class="services-section"><strong>Parties/Events</strong><br><span class="services-placeholder">[Party and event services]</span></div>
+          <div class="services-section"><strong>Coaching</strong><br><span class="services-placeholder">[Coaching services]</span></div>
+          <div class="services-section"><strong>Officiant</strong><br><span class="services-placeholder">[Officiant services]</span></div>
         </div>
       </div>
     </div>

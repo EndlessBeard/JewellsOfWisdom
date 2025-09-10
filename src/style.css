@@ -16,6 +16,49 @@
   color: #bfae8e;
   font-style: italic;
 }
+
+/* Author info window */
+.author-info-window {
+  border: 3px solid #8e5a3c;
+  box-shadow: 0 8px 32px rgba(142,90,60,0.15), 0 8px 32px rgba(0,0,0,0.45);
+}
+
+.author-section {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d4af37;
+}
+.author-section:last-child {
+  border-bottom: none;
+}
+.subsection {
+  margin-left: 15px;
+  color: #bfae8e;
+  font-size: 0.9rem;
+}
+.author-placeholder {
+  color: #bfae8e;
+  font-style: italic;
+}
+
+/* Services info window */
+.services-info-window {
+  border: 3px solid #6a4c93;
+  box-shadow: 0 8px 32px rgba(106,76,147,0.15), 0 8px 32px rgba(0,0,0,0.45);
+}
+
+.services-section {
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #d4af37;
+}
+.services-section:last-child {
+  border-bottom: none;
+}
+.services-placeholder {
+  color: #bfae8e;
+  font-style: italic;
+}
 /* About Us Window (replaces first card) */
 .about-us-window {
   position: absolute;

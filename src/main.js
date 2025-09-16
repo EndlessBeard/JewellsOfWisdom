@@ -1,245 +1,23 @@
 import './style.css'
 
 // Card creation system - flexible for different card types
-function createAboutUsCard() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 60;
-  canvas.height = 100;
-  canvas.className = 'tarot-card about-card';
-  canvas.dataset.cardType = 'aboutUs';
-  
-  const ctx = canvas.getContext('2d');
-  
-  // About Us card background - distinct styling
-  ctx.fillStyle = '#ffe082';
-  ctx.fillRect(0, 0, 60, 100);
-  
-  // Card border
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(1, 1, 58, 98);
-  
-  // About Us icon/symbol
-  ctx.fillStyle = '#2c1810';
-  ctx.font = '16px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText('👤', 30, 35);
-  
-  // About Us text
-  ctx.fillStyle = '#2c1810';
-  ctx.font = 'bold 8px Arial';
-  ctx.fillText('ABOUT', 30, 55);
-  ctx.fillText('US', 30, 65);
-  
-  return canvas;
-}
+// Legacy DOM card creation removed; rendering is handled in React CanvasCard component
+function createAboutUsCard(){ return null }
 
-function createAuthorCard() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 60;
-  canvas.height = 100;
-  canvas.className = 'tarot-card author-card';
-  canvas.dataset.cardType = 'author';
-  
-  const ctx = canvas.getContext('2d');
-  
-  // Author card background - distinct styling
-  ctx.fillStyle = '#8e5a3c';
-  ctx.fillRect(0, 0, 60, 100);
-  
-  // Card border
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(1, 1, 58, 98);
-  
-  // Author icon/symbol
-  ctx.fillStyle = '#f7e7c1';
-  ctx.font = '16px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText('📚', 30, 35);
-  
-  // Author text
-  ctx.fillStyle = '#f7e7c1';
-  ctx.font = 'bold 8px Arial';
-  ctx.fillText('AUTHOR', 30, 55);
-  ctx.fillText('WORKS', 30, 65);
-  
-  return canvas;
-}
+function createAuthorCard(){ return null }
 
-function createServicesCard() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 60;
-  canvas.height = 100;
-  canvas.className = 'tarot-card services-card';
-  canvas.dataset.cardType = 'services';
-  
-  const ctx = canvas.getContext('2d');
-  
-  // Services card background - distinct styling
-  ctx.fillStyle = '#6a4c93';
-  ctx.fillRect(0, 0, 60, 100);
-  
-  // Card border
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(1, 1, 58, 98);
-  
-  // Services icon/symbol
-  ctx.fillStyle = '#f7e7c1';
-  ctx.font = '16px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText('🔮', 30, 35);
-  
-  // Services text
-  ctx.fillStyle = '#f7e7c1';
-  ctx.font = 'bold 7px Arial';
-  ctx.fillText('SERVICES', 30, 55);
-  
-  return canvas;
-}
+function createServicesCard(){ return null }
 
-function createSubscriptionsCard() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 60;
-  canvas.height = 100;
-  canvas.className = 'tarot-card subscriptions-card';
-  canvas.dataset.cardType = 'subscriptions';
-  
-  const ctx = canvas.getContext('2d');
-  
-  // Subscriptions card background - mystical gradient
-  const gradient = ctx.createLinearGradient(0, 0, 60, 100);
-  gradient.addColorStop(0, '#ff9a9e');
-  gradient.addColorStop(0.5, '#fecfef');
-  gradient.addColorStop(1, '#fecfef');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 60, 100);
-  
-  // Card border with mystical glow
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(1, 1, 58, 98);
-  
-  // Inner mystical border
-  ctx.strokeStyle = '#ff6b9d';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(3, 3, 54, 94);
-  
-  // Subscriptions icon/symbol
-  ctx.fillStyle = '#4a148c';
-  ctx.font = '16px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText('💎', 30, 35);
-  
-  // Subscriptions text
-  ctx.fillStyle = '#4a148c';
-  ctx.font = 'bold 6px Arial';
-  ctx.fillText('MAGICAL', 30, 52);
-  ctx.fillText('MENU', 30, 62);
-  
-  return canvas;
-}
+function createSubscriptionsCard(){ return null }
 
-function createShopCard() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 60;
-  canvas.height = 100;
-  canvas.className = 'tarot-card shop-card';
-  canvas.dataset.cardType = 'shop';
-  
-  const ctx = canvas.getContext('2d');
-  
-  // Shop card background - vibrant shopping theme
-  ctx.fillStyle = '#4caf50';
-  ctx.fillRect(0, 0, 60, 100);
-  
-  // Card border
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(1, 1, 58, 98);
-  
-  // Shop icon/symbol
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '16px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText('🛍️', 30, 35);
-  
-  // Shop text
-  ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 8px Arial';
-  ctx.fillText('SHOP', 30, 55);
-  ctx.fillText('STORE', 30, 65);
-  
-  return canvas;
-}
+function createShopCard(){ return null }
 
-function createTarotCard(cardNumber) {
-  const canvas = document.createElement('canvas');
-  canvas.width = 60;
-  canvas.height = 100;
-  canvas.className = 'tarot-card';
-  canvas.dataset.cardNumber = cardNumber;
-  canvas.dataset.cardType = 'tarot';
-  
-  const ctx = canvas.getContext('2d');
-  
-  // Card background
-  ctx.fillStyle = '#2c1810';
-  ctx.fillRect(0, 0, 60, 100);
-  
-  // Card border
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(1, 1, 58, 98);
-  
-  // Card content - simple geometric design
-  ctx.fillStyle = '#d4af37';
-  ctx.fillRect(10, 20, 40, 2);
-  ctx.fillRect(20, 30, 20, 20);
-  ctx.fillRect(10, 60, 40, 2);
-  
-  // Card number
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '12px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText(cardNumber.toString(), 30, 85);
-  
-  return canvas;
-}
+function createTarotCard(cardNumber){ return null }
 
-function createCircularLogo() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 150;
-  canvas.height = 150;
-  canvas.className = 'circular-logo';
-  
-  const ctx = canvas.getContext('2d');
-  
-  // Outer circle
-  ctx.strokeStyle = '#d4af37';
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(75, 75, 70, 0, 2 * Math.PI);
-  ctx.stroke();
-  
-  // Inner design - mystical symbol
-  ctx.fillStyle = '#d4af37';
-  ctx.beginPath();
-  ctx.arc(75, 75, 40, 0, 2 * Math.PI);
-  ctx.stroke();
-  
-  // Center symbol
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '20px Arial';
-  ctx.textAlign = 'center';
-  ctx.fillText('✦', 75, 85);
-  
-  return canvas;
-}
+function createCircularLogo(){ return null }
 
-// Create the main layout
-document.querySelector('#app').innerHTML = `
+// Create the main layout (legacy template kept for reference; React now mounts components)
+const layoutHTML = `
   <div class="app-container">
     <div class="toolbar">
       <h1>JewellsOfWisdom</h1>
@@ -355,19 +133,11 @@ function positionCards() {
     card.style.top = y + 'px';
     card.style.transform = 'rotate(0deg)';
     
-        // Add click handler based on card type
+        // Add click handler: no-op if the clicked card is already active
     card.addEventListener('click', () => {
-      if (cardConfig.type === 'aboutUs') {
-        cardType.showInfo();
-      } else if (cardConfig.type === 'author') {
-        cardType.showInfo();
-      } else if (cardConfig.type === 'services') {
-        cardType.showInfo();
-      } else if (cardConfig.type === 'subscriptions') {
-        cardType.showInfo();
-      } else if (cardConfig.type === 'shop') {
-        cardType.showInfo();
-      }
+      if (currentCard === cardConfig.type) return;
+      // show the associated info window
+      cardType.showInfo();
     });
     
     container.appendChild(card);
@@ -407,6 +177,7 @@ function showAboutUsWindow() {
     });
   });
   currentWindow = win;
+  currentCard = 'aboutUs';
 }
 
 // Show Author info window (same animation/placement as card info)
@@ -443,6 +214,7 @@ function showAuthorWindow() {
     });
   });
   currentWindow = win;
+  currentCard = 'author';
 }
 
 // Show Services info window (same animation/placement as card info)
@@ -479,6 +251,7 @@ function showServicesWindow() {
     });
   });
   currentWindow = win;
+  currentCard = 'services';
 }
 
 // Show Subscriptions info window (lavish mystical restaurant menu style)
@@ -580,6 +353,7 @@ function showSubscriptionsWindow() {
     });
   });
   currentWindow = win;
+  currentCard = 'subscriptions';
 }
 
 // Card information data
@@ -654,6 +428,9 @@ function createInfoWindow(cardNumber) {
     });
   });
   
+  // mark current card by numeric id to prevent re-opening same card
+  currentCard = cardNumber;
+
   return newWindow;
 }
 
@@ -701,8 +478,7 @@ function hideAllWindows() {
   }
 }
 
-// Initialize the layout
-const cards = positionCards();
+// NOTE: initialization is deferred — React now mounts components and manages windows
 
 // Show Shop window
 function showShopWindow() {
@@ -837,6 +613,7 @@ function showShopWindow() {
     });
   });
   currentWindow = win;
+  currentCard = 'shop';
 }
 
 // Carousel functionality
@@ -854,3 +631,9 @@ function moveCarousel(button, direction) {
   
   track.style.transform = `translateX(${newOffset}px)`;
 }
+
+// --- Legacy mount helpers for React integration ---
+let _mountedRoot = null;
+let _mountedCards = [];
+
+// Legacy mount helpers removed - application now uses React components

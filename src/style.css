@@ -417,18 +417,19 @@ body {
 
 /* Sliding Information Window */
 .info-window {
-  position: absolute;
-  bottom: 5vh;
-  right: -280px;
-  width: 280px;
+  /* place the info window fixed to the viewport so it's not clipped by parent containers */
+  position: fixed;
+  top: 100px;
+  right: -320px; /* start off-screen */
+  width: 320px;
   height: 50vh;
   background: rgba(44, 24, 16, 0.95);
   backdrop-filter: blur(10px);
   border-radius: 15px 15px 0 0;
   border: 2px solid #d4af37;
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
-  transition: right 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  z-index: 1000;
+  transition: right 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  z-index: 2000;
   overflow: hidden;
 }
 

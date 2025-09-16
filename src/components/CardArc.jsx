@@ -32,7 +32,7 @@ function drawShop(ctx){
   ctx.fillStyle='#ffffff'; ctx.font='bold 8px Arial'; ctx.fillText('SHOP',30,55); ctx.fillText('STORE',30,65)
 }
 
-export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2, logoScale = 1 }){
+export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2, logoScale = 1, onLogoRect, cardScale = 1.44 }){
   const containerRef = useRef(null)
   const [cards, setCards] = useState([])
   const [logoPos, setLogoPos] = useState({left: '50%', top: 200})
@@ -61,7 +61,8 @@ export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2,
         // fallback to fraction-based baseline
         centerY = rect.height * baselineOffset
       }
-      const radius = Math.min(140, rect.width/2 - 20)
+  // increase radius a bit to accommodate larger scaled cards
+  const radius = Math.min(160, rect.width/2 - 20)
       const cfgs = [
         {type:'aboutUs', drawType:'about'},
         {type:'author', drawType:'author'},
@@ -70,22 +71,50 @@ export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2,
         {type:'shop', drawType:'shop'}
       ]
       // base placement (no upward offset) so we can measure card bottoms
+      // cardScale controls the visual size scaling (e.g. 1.2 for 20% larger)
+      const baseCardW = 60
+      const baseCardH = 100
+      // For layout, use the original (unscaled) half sizes because applying
+      // CSS transform: scale() will visually scale the element but its layout
+      // box remains the unscaled size. Position based on the unscaled half
+      // size so the visual center matches the arc.
+      const halfW = baseCardW / 2
+      const halfH = baseCardH / 2
+      // Distribute cards evenly along a semicircle (from PI to 0)
+      const count = cfgs.length
+  // Use an ellipse for placement: decrease X radius by 5% and make the
+  // Y radius slightly taller. The y-radius was reduced by 15% per
+  // recent visual tuning requests to tighten the vertical spread.
+  const xRadius = radius * 0.95
+  const yRadius = radius * 1.2
       const basePlaced = cfgs.map((cfg,i)=>{
-        const angle = Math.PI - (i * Math.PI/4)
-        const adjustedRadius = (i===1||i===3) ? radius-5 : radius
-        const adjustedY = (i===1||i===3) ? centerY-20 : centerY
-        const x = centerX + Math.cos(angle)*adjustedRadius - 30
-        const y = adjustedY - Math.sin(angle)*adjustedRadius - 50
+        const angle = Math.PI - (i * Math.PI / (count - 1))
+        const x = centerX + Math.cos(angle) * xRadius - halfW
+  const y = centerY - Math.sin(angle) * yRadius - halfH + 70
         return {...cfg,left:x,top:y}
       })
 
       // place logo centered inside the arc baseline
-      const logoTopCenter = centerY
+  const logoTopCenter = centerY + 70
 
       // don't apply any upward shift; cards should sit exactly on the baseline
       const placed = basePlaced
       setCards(placed)
       setLogoPos({ left: centerX, top: logoTopCenter })
+
+      // If a callback was provided, report the logo's viewport rect so callers
+      // (e.g. App) can position things like InfoWindows centered under the logo.
+      if (onLogoRect && logoRef.current) {
+        // allow DOM to update then read bounding rect
+        requestAnimationFrame(() => {
+          try {
+            const rect = logoRef.current.getBoundingClientRect()
+            onLogoRect(rect)
+          } catch (e) {
+            // ignore
+          }
+        })
+      }
   }
 
     // initial compute
@@ -99,7 +128,7 @@ export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2,
       ro.disconnect()
       window.removeEventListener('load', compute)
     }
-  },[baselineOffset])
+  },[baselineOffset, cardScale, onLogoRect])
 
   return (
     <div id="cards-container" ref={containerRef}>
@@ -111,7 +140,12 @@ export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2,
         </svg>
       </div>
       {cards.map((c,idx)=>(
-        <CanvasCard key={idx} drawType={c.drawType} style={{left:c.left+'px',top:c.top+'px'}} onClick={()=>onCardSelect(c.type)} />
+        <CanvasCard
+          key={idx}
+          drawType={c.drawType}
+          style={{left:c.left+'px',top:c.top+'px', transform:`scale(${cardScale})`, transformOrigin:'center center'}}
+          onClick={()=>onCardSelect(c.type)}
+        />
       ))}
     </div>
   )

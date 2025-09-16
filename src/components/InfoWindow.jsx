@@ -1,6 +1,18 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 
-export default function InfoWindow({ type, data, onClose, style }){
+export default function InfoWindow({ type, data, onClose, style, show = false }){
+  // create a portal root element attached to document.body so windows are always on top
+  const [mountEl] = useState(() => typeof document !== 'undefined' ? document.createElement('div') : null)
+
+  useEffect(() => {
+    if (!mountEl) return
+    mountEl.className = 'info-portal-root'
+    document.body.appendChild(mountEl)
+    return () => {
+      if (mountEl && mountEl.parentNode) mountEl.parentNode.removeChild(mountEl)
+    }
+  }, [mountEl])
   function renderBody(){
     if (type === 'aboutUs') return (
       <div>
@@ -57,8 +69,8 @@ export default function InfoWindow({ type, data, onClose, style }){
     return null;
   }
 
-  return (
-    <div className="info-window" style={style}>
+  const windowNode = (
+    <div className={`info-window${show ? ' show' : ''}`} style={style}>
       <div className="info-content">
         <div className="info-header">
           <h2>{(typeof type === 'number') ? (data && data.title) || `Card ${type}` : (type && type.toString())}</h2>
@@ -68,4 +80,7 @@ export default function InfoWindow({ type, data, onClose, style }){
       </div>
     </div>
   )
+
+  if (mountEl) return createPortal(windowNode, mountEl)
+  return windowNode
 }

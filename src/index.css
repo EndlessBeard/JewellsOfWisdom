@@ -23,9 +23,10 @@ body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:
   padding-bottom: 6px;
 }
 
-/* Sliding Information Window */
 .info-window {
-  position: absolute;
+  /* Use fixed so the portal is positioned relative to the viewport and not
+     accidentally clipped by parent containers. Start off-screen to the right. */
+  position: fixed;
   bottom: 40vh;
   right: -280px;
   width: 280px;
@@ -37,10 +38,32 @@ body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:
   border: 2px solid #d4af37;
   box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
   transition: right 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  z-index: 1000;
+  z-index: 2000;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+/* When `.show` is present, slide the window into view */
+.info-window.show {
+  right: 55px;
+}
+
+/* Centered variant: when we pass an inline `left` style the window should
+   animate into view using transform/opacity so it looks like it grows/appears
+   under the centered logo. This keeps it above canvases and in the foreground. */
+.info-window[style] {
+  /* prefer transform-based animations for smoother motion */
+  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.25s ease;
+  transform-origin: top center;
+  opacity: 0;
+  /* Inline top/left should take precedence; clear bottom/right so they don't compete */
+  bottom: auto !important;
+  right: auto !important;
+}
+.info-window.show[style] {
+  transform: translateY(-8px) scale(1);
+  opacity: 1;
 }
 .about-section:last-child {
   border-bottom: none;

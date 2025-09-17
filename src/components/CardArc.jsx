@@ -87,12 +87,14 @@ export default function CardArc({ children, onCardSelect = () => {}, baselineOff
   // recent visual tuning requests to tighten the vertical spread.
   const xRadius = radius * 0.95
   const yRadius = radius * 1.2
-      const basePlaced = cfgs.map((cfg,i)=>{
-        const angle = Math.PI - (i * Math.PI / (count - 1))
-        const x = centerX + Math.cos(angle) * xRadius - halfW
-  const y = centerY - Math.sin(angle) * yRadius - halfH + 70
-        return {...cfg,left:x,top:y}
-      })
+  const basePlaced = cfgs.map((cfg,i)=>{
+    const angle = Math.PI - (i * Math.PI / (count - 1))
+    const x = centerX + Math.cos(angle) * xRadius - halfW
+  let y = centerY - Math.sin(angle) * yRadius - halfH + 70
+    // Slight vertical nudge for 2nd and 4th cards (index 1 and 3)
+    if (i === 1 || i === 3) y += -25
+    return {...cfg,left:x,top:y}
+  })
 
       // place logo centered inside the arc baseline
   const logoTopCenter = centerY + 70

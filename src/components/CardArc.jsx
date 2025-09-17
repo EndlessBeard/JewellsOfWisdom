@@ -32,7 +32,7 @@ function drawShop(ctx){
   ctx.fillStyle='#ffffff'; ctx.font='bold 8px Arial'; ctx.fillText('SHOP',30,55); ctx.fillText('STORE',30,65)
 }
 
-export default function CardArc({ children, onCardSelect = () => {}, baselineOffset = 0.2, logoScale = 1, onLogoRect, cardScale = 1.44 }){
+export default function CardArc({ children, onCardSelect = () => {}, baselineOffset = 0.2, logoScale = 1, onLogoRect, cardScale = 1.44, scrollY = 0 }){
   const containerRef = useRef(null)
   const [cards, setCards] = useState([])
   const [logoPos, setLogoPos] = useState({left: '50%', top: 200})
@@ -134,24 +134,28 @@ export default function CardArc({ children, onCardSelect = () => {}, baselineOff
 
   return (
     <div id="cards-container" ref={containerRef}>
-      {/* render logo and position it using computed coordinates */}
-    <div id="logo-container" ref={logoRef} style={{position:'absolute', left: logoPos.left + 'px', top: logoPos.top + 'px', transform: 'translate(-50%, -50%)'}}>
+      {/* wrap the visual cards/logo so we can translate them up while leaving
+          the InfoWindow (children) unaffected; scrollY is a positive px value */}
+      <div className="cards-wrap" style={{transform: `translateY(${ -scrollY }px)`, transition: 'transform 420ms ease'}}>
+        {/* render logo and position it using computed coordinates */}
+        <div id="logo-container" ref={logoRef} style={{position:'absolute', left: logoPos.left + 'px', top: logoPos.top + 'px', transform: 'translate(-50%, -50%)'}}>
           <svg width={92 * logoScale} height={92 * logoScale} viewBox="0 0 92 92" className="circular-logo" style={{display:'block'}}>
-          <circle cx="46" cy="46" r="44" fill="#efe9db" stroke="#d4af37" strokeWidth="3"></circle>
-          <text x="46" y="52" textAnchor="middle" fontSize="18">💫</text>
-        </svg>
-      </div>
+            <circle cx="46" cy="46" r="44" fill="#efe9db" stroke="#d4af37" strokeWidth="3"></circle>
+            <text x="46" y="52" textAnchor="middle" fontSize="18">💫</text>
+          </svg>
+        </div>
         {cards.map((c,idx)=>(
-        <CanvasCard
-          key={idx}
-          drawType={c.drawType}
-          style={{left:c.left+'px',top:c.top+'px', transform:`scale(${cardScale})`, transformOrigin:'center center'}}
-          onClick={()=>onCardSelect(c.type)}
-        />
+          <CanvasCard
+            key={idx}
+            drawType={c.drawType}
+            style={{left:c.left+'px',top:c.top+'px', transform:`scale(${cardScale})`, transformOrigin:'center center'}}
+            onClick={()=>onCardSelect(c.type)}
+          />
         ))}
-        {/* Render any children (e.g. InfoWindow) inside the same #cards-container so
-            absolute positioning aligns with measurements taken from this container. */}
-        {children}
+      </div>
+      {/* Render any children (e.g. InfoWindow) inside the same #cards-container so
+          absolute positioning aligns with measurements taken from this container. */}
+      {children}
     </div>
   )
 }

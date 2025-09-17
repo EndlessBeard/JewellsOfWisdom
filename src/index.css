@@ -38,7 +38,16 @@ body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:
 .info-window { /* height controlled by inline CSS variable --win-h for dynamic sizing */
   height: var(--win-h, 230px);
   max-height: 70vh;
+  transition: height 360ms ease, transform 360ms ease, opacity 360ms ease;
 }
+
+.cards-wrap { transition: transform 420ms ease; }
+/* Ensure the translated cards/logo render above the info window when needed */
+.cards-wrap { position: relative; z-index: 20; }
+
+/* For About Us window: remove internal scrolling and place it under the cards */
+.info-window.no-scroll .info-body { overflow: hidden; }
+.info-window.about-under { z-index: 5; }
 .info-window .info-content { display:flex; flex-direction:column; height:100%; }
 .info-window .info-body { overflow:auto; padding:12px; }
 

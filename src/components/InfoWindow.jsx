@@ -64,8 +64,10 @@ export default function InfoWindow({ type, data, onClose, style, show = false, n
   // Center only when inline style sets left: '50%'. Remove diagnostic forced-centering.
   const centeredClass = (style && style.left === '50%') ? ' centered' : ''
   const noBgClass = noBg ? ' no-bg' : ''
+  // when About Us, disable inner scrolling and allow it to sit under cards
+  const aboutClass = (type === 'aboutUs') ? ' no-scroll about-under' : ''
   const windowNode = (
-    <div className={`info-window${noBgClass}${show ? ' show' : ''}${centeredClass}${devDebugClass}`} style={style} role="dialog" aria-hidden={!show} aria-label="Information window">
+    <div className={`info-window${noBgClass}${aboutClass}${show ? ' show' : ''}${centeredClass}${devDebugClass}`} style={style} role="dialog" aria-hidden={!show} aria-label="Information window">
       <div className="info-content">
         <div className="info-header">
           <h2>{(typeof type === 'number') ? (data && data.title) || `Card ${type}` : (type && type.toString())}</h2>

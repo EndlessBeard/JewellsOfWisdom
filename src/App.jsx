@@ -40,12 +40,14 @@ export default function App(){
   // consistently. Closing clears both activeWindow and tarotCard.
   const windowType = activeWindow ?? (typeof tarotCard === 'number' ? tarotCard : null)
   const isShown = windowType !== null
+  // scrollY: how many pixels to lift the CardArc/logo upward when InfoWindow shows
+  const [scrollY, setScrollY] = useState(0)
 
   return (
     <div className="app-container">
       <Toolbar baselineOffset={baselineOffset} />
       <div className="main-content">
-        <CardArc onCardSelect={onCardSelect} baselineOffset={baselineOffset} onLogoRect={setLogoRect} cardScale={cardScale}>
+  <CardArc onCardSelect={onCardSelect} baselineOffset={baselineOffset} onLogoRect={setLogoRect} cardScale={cardScale} scrollY={scrollY}>
           <InfoWindow
             type={windowType}
             data={typeof tarotCard === 'number' ? cardData[tarotCard] : undefined}
@@ -53,8 +55,9 @@ export default function App(){
             style={(() => {
               // Compute window size/position relative to the #cards-container
               const baseCardH = 100
-              const winHeight = 350  //Math.round(baseCardH * cardScale * 1.6) // 1.6x card height
-              const width = 355 //Adjust to relative at some point
+              // If InfoWindow is shown, allocate extra height to fill the gap
+              const winHeight = isShown ? Math.round(window.innerHeight * 0.6) : 350
+              const width = 355
               const styleObj = { ['--win-h']: winHeight + 'px', width: width + 'px' }
               if (!logoRect) {
                 // center by percent if logo not yet measured
@@ -67,7 +70,13 @@ export default function App(){
                   const crect = container.getBoundingClientRect()
                   // center window on logo and place it slightly below the logo
                   const leftPx = Math.round((logoRect.left + logoRect.width/2) - crect.left - (width/2))
-                  const topPx = Math.round(logoRect.bottom - crect.top + 50)
+                  // compute a scroll target so the logo sits at the top edge of the canvas
+                  const desiredLogoTop = 40 // px from top of cards-container
+                  const logoTopInContainer = Math.round(logoRect.top - crect.top + (logoRect.height/2))
+                  const neededScroll = Math.max(0, logoTopInContainer - desiredLogoTop)
+                  // update scrollY (lift cards by neededScroll)
+                  requestAnimationFrame(()=> setScrollY(neededScroll))
+                  const topPx = Math.round(logoRect.bottom - crect.top + 50 - neededScroll)
                   styleObj.left = leftPx + 'px'
                   styleObj.top = topPx + 'px'
                 } else {

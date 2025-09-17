@@ -7,11 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "deploy": "npm run build && gh-pages -d dist -t \"deploy\""
+  "deploy": "npm run build && gh-pages -d dist -m \"deploy\" --repo https://github.com/EndlessBeard/JewellsOfWisdom.git"
   },
   "devDependencies": {
     "vite": "^7.1.2",
-    "gh-pages": "^5.0.0"
+    "gh-pages": "^5.0.0",
+    "@vitejs/plugin-react": "^5.0.1"
   },
   "dependencies": {
     "react": "^19.1.1",

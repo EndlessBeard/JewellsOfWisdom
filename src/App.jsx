@@ -6,7 +6,7 @@ import ShopCarousel from './components/ShopCarousel'
 import './index.css'
 import { useEffect, useState } from 'react'
 import { cardData } from './data/cardData'
-
+//uncessary
 export default function App(){
   const [activeWindow, setActiveWindow] = useState('aboutUs')
   const [tarotCard, setTarotCard] = useState(null)

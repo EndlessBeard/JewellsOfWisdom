@@ -1,128 +1,75 @@
 :root{--bg:#fff}
 body{margin:0;font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:var(--bg)}
 .app-container{display:flex;flex-direction:column;min-height:100vh}
-.toolbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#222;color:#fff}
 .main-content{display:flex;flex-direction:column;align-items:center;position:relative;padding:20px}
 #cards-container{position:relative;width:100%;max-width:360px;height:420px;margin:20px auto 0}
 .circular-logo{display:block;margin:0 auto}
-.info-window{position:absolute;right:55px;top:100px;width:260px;transition:right .35s ease}
-/* basic responsive */
-@media (max-width:420px){
-  #cards-container{width:360px}
-}
-
-/* --- Legacy styles appended from src/style.css --- */
-/* About Us info window (inherits info-window, but can be styled further) */
-.aboutus-info-window {
-  border: 3px solid #ffe082;
-  box-shadow: 0 8px 32px rgba(255,224,130,0.15), 0 8px 32px rgba(0,0,0,0.45);
-}
-
-.about-section {
-  margin-bottom: 12px;
-  padding-bottom: 6px;
-}
-
-.info-window {
-  /* Use fixed so the portal is positioned relative to the viewport and not
-     accidentally clipped by parent containers. Start off-screen to the right. */
-  position: fixed;
-  bottom: 40vh;
-  right: -280px;
-  width: 280px;
-  height: 50vh;
-  max-height: 50vh;
+.info-window{position:absolute;width:260px;transition:right .35s ease;z-index:9999;
   background: rgba(44, 24, 16, 0.95);
-  backdrop-filter: blur(10px);
-  border-radius: 15px 15px 0 0;
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
   border: 2px solid #d4af37;
-  box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.4);
-  transition: right 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  z-index: 2000;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.45);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
 
-/* When `.show` is present, slide the window into view */
-.info-window.show {
-  right: 55px;
+/* Utility: remove the window chrome but keep content visible.
+   Use by adding the `no-bg` class: `<div class="info-window no-bg">` */
+.info-window.no-bg {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
 }
 
-/* Centered variant: when we pass an inline `left` style the window should
-   animate into view using transform/opacity so it looks like it grows/appears
-   under the centered logo. This keeps it above canvases and in the foreground. */
-.info-window[style] {
-  /* prefer transform-based animations for smoother motion */
-  transition: transform 0.35s cubic-bezier(.2,.8,.2,1), opacity 0.25s ease;
-  transform-origin: top center;
-  opacity: 0;
-  /* Inline top/left should take precedence; clear bottom/right so they don't compete */
-  bottom: auto !important;
-  right: auto !important;
-}
-.info-window.show[style] {
-  transform: translateY(-8px) scale(1);
+/* Centering helper: when the element is marked centered (left:50%),
+   translateX(-50%) will horizontally center it. */
+.info-window.centered { transform: translateX(-50%); }
+
+/* When centered, the show animation must preserve the X centering while
+   applying a Y offset. This rule composes the transforms so translateX is
+   not lost by other .show rules that set transform. */
+.info-window.centered.show[style] {
+  transform: translateX(-50%) translateY(-8px) scale(1);
   opacity: 1;
 }
-.about-section:last-child {
-  border-bottom: none;
+.info-window { /* height controlled by inline CSS variable --win-h for dynamic sizing */
+  height: var(--win-h, 230px);
+  max-height: 70vh;
 }
-.about-placeholder {
-  color: #bfae8e;
-  font-style: italic;
+.info-window .info-content { display:flex; flex-direction:column; height:100%; }
+.info-window .info-body { overflow:auto; padding:12px; }
+
+/* Text color adjustments requested: primary text black, secondary darker gray */
+.info-window .info-content { color: #000; }
+.info-window .info-content h2 { color: #000; }
+.info-window .info-content p, .info-window .info-content .about-placeholder, .info-window .info-content .author-placeholder, .info-window .info-content .services-placeholder { color: #222; }
+
+/* debug: temporary outline to find where the info window is rendering */
+.info-window.debug-outline { outline: 3px solid magenta; }
+
+/* FORCE-DEBUG: temporary, very visible override to diagnose hidden InfoWindow issues
+   Remove this block once the InfoWindow has been located. */
+.info-window.debug-forced {
+  outline: 4px solid magenta !important;
+  opacity: 1 !important;
+  transform: none !important;
+  display: flex !important;
+  position: fixed !important;
+  z-index: 2147483647 !important; /* highest possible */
+}
+/* basic responsive */
+@media (max-width:420px){
+  #cards-container{width:360px}
 }
 
-/* Author info window */
-.author-info-window {
-  border: 3px solid #8e5a3c;
-  box-shadow: 0 8px 32px rgba(142,90,60,0.15), 0 8px 32px rgba(0,0,0,0.45);
-}
-
-.author-section {
-  margin-bottom: 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #d4af37;
-}
-.author-section:last-child {
-  border-bottom: none;
-}
-.subsection {
-  margin-left: 15px;
-  color: #bfae8e;
-  font-size: 0.9rem;
-}
-.author-placeholder {
-  color: #bfae8e;
-  font-style: italic;
-}
-
-/* Services info window */
-.services-info-window {
-  border: 3px solid #6a4c93;
-  box-shadow: 0 8px 32px rgba(106,76,147,0.15), 0 8px 32px rgba(0,0,0,0.45);
-}
-
-.services-section {
-  margin-bottom: 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid #d4af37;
-}
-.services-section:last-child {
-  border-bottom: none;
-}
-.services-placeholder {
-  color: #bfae8e;
-  font-style: italic;
-}
-
-/* Mystical Subscriptions Menu Styling */
-.subscriptions-info-window {
-  border: 3px solid #ff6b9d;
-  box-shadow: 0 8px 32px rgba(255,107,157,0.3), 0 8px 32px rgba(0,0,0,0.45);
-  background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd4ea 100%);
-  animation: mysticalGlow 3s ease-in-out infinite alternate;
-}
+/* Legacy `.info-window` descendant selectors removed from this file.
+   Those legacy descendant rules (e.g. `.info-window .aboutus-info-window`,
+   `.info-window.show`, etc.) were migrated to the modern stylesheet or
+   intentionally removed to avoid conflicts with the React implementation.
+*/
 
 @keyframes mysticalGlow {
   0% { box-shadow: 0 8px 32px rgba(255,107,157,0.3), 0 8px 32px rgba(0,0,0,0.45); }
@@ -350,7 +297,7 @@ body {
 /* Toolbar Styles */
 .toolbar {
   background: linear-gradient(90deg, #2c1810 0%, #4a2c2a 100%);
-  padding: 10px 15px;
+  padding: 5px 8px; /* reduced from 10px 15px to make toolbar ~50% shorter */
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -361,7 +308,7 @@ body {
 
 .toolbar h1 {
   margin: 0;
-  font-size: 1.5em;
+  font-size: 1.0em; /* smaller heading to match reduced toolbar height */
   color: #d4af37;
   text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
   font-weight: 600;
@@ -376,10 +323,10 @@ body {
   background: transparent;
   border: 1px solid #d4af37;
   color: #d4af37;
-  padding: 8px 12px;
+  padding: 4px 8px; /* reduced button padding for compact toolbar */
   border-radius: 4px;
   cursor: pointer;
-  font-size: 1.2em;
+  font-size: 1.0em;
   transition: all 0.3s ease;
 }
 
@@ -427,15 +374,72 @@ body {
 /* Tarot Card Styles */
 .tarot-card {
   cursor: pointer;
-  transition: all 0.3s ease;
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-  transform-origin: center center;
+  perspective: 1000px; /* enable 3D context for children */
 }
 
-.tarot-card:hover {
-  transform: scale(1.1) !important;
-  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.3);
+/* Inner wrapper that will perform the rotation */
+.flip-card .flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  /* increased from 0.6s to 0.85s */
+  transition: transform 0.85s cubic-bezier(.2,.8,.2,1);
+  transform-style: preserve-3d;
+}
+
+.flip-card:hover .flip-card-inner {
+  transform: rotateY(180deg);
   z-index: 20;
+}
+
+.flip-card-front, .flip-card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  overflow: hidden;
+}
+
+.flip-card-front {
+  /* front hidden by default */
+  transform: rotateY(180deg);
+}
+
+.flip-card-back {
+  /* back faces forward by default */
+  transform: rotateY(0deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg,#2c1810,#4a2c2a);
+  color: #ffe082;
+  font-size: 1.4rem;
+  border: 2px solid rgba(212,175,55,0.15);
+}
+
+.card-back-content { padding: 8px; }
+
+/* ensure the internal canvas fits the face */
+.tarot-card-canvas { display:block; width:100%; height:100%; }
+
+/* HIGH-SPECIFICITY OVERRIDES: ensure the InfoWindow is bottom-centered and
+   honors inline height. These styles come last so they override legacy rules
+   in `src/style.css` without deleting them. */
+#app .info-window.centered, .app-container .info-window.centered, .info-window.centered {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: 5px !important;
+  transform: translateX(-50%) !important;
+  z-index: 99999 !important;
+}
+
+/* When shown, apply a small upward translate while keeping the X centering */
+.info-window.centered.show[style], .info-window.centered.show {
+  transform: translateX(-50%) translateY(-8px) scale(1) !important;
+  opacity: 1 !important;
 }
 

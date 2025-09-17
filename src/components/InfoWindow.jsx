@@ -1,18 +1,9 @@
-import React, { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import React from 'react'
 
-export default function InfoWindow({ type, data, onClose, style, show = false }){
-  // create a portal root element attached to document.body so windows are always on top
-  const [mountEl] = useState(() => typeof document !== 'undefined' ? document.createElement('div') : null)
-
-  useEffect(() => {
-    if (!mountEl) return
-    mountEl.className = 'info-portal-root'
-    document.body.appendChild(mountEl)
-    return () => {
-      if (mountEl && mountEl.parentNode) mountEl.parentNode.removeChild(mountEl)
-    }
-  }, [mountEl])
+export default function InfoWindow({ type, data, onClose, style, show = false, noBg = true }){
+  // Render inline (no portal) so positioning via inline `top/left` is relative
+  // to the App layout/container. This keeps the window neatly below the
+  // CardArc when App computes viewport coordinates.
   function renderBody(){
     if (type === 'aboutUs') return (
       <div>
@@ -69,18 +60,20 @@ export default function InfoWindow({ type, data, onClose, style, show = false })
     return null;
   }
 
+  const devDebugClass = (typeof process !== 'undefined' && process.env && process.env.NODE_ENV !== 'production') ? ' debug-forced' : ''
+  // Center only when inline style sets left: '50%'. Remove diagnostic forced-centering.
+  const centeredClass = (style && style.left === '50%') ? ' centered' : ''
+  const noBgClass = noBg ? ' no-bg' : ''
   const windowNode = (
-    <div className={`info-window${show ? ' show' : ''}`} style={style}>
+    <div className={`info-window${noBgClass}${show ? ' show' : ''}${centeredClass}${devDebugClass}`} style={style} role="dialog" aria-hidden={!show} aria-label="Information window">
       <div className="info-content">
         <div className="info-header">
           <h2>{(typeof type === 'number') ? (data && data.title) || `Card ${type}` : (type && type.toString())}</h2>
-          {onClose && <button onClick={onClose} style={{float:'right'}}>×</button>}
         </div>
         <div className="info-body">{renderBody()}</div>
       </div>
     </div>
   )
 
-  if (mountEl) return createPortal(windowNode, mountEl)
   return windowNode
 }

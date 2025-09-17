@@ -12,6 +12,7 @@ export default function App(){
   const [tarotCard, setTarotCard] = useState(null)
   const [baselineOffset, setBaselineOffset] = useState(0.62)
   const [logoRect, setLogoRect] = useState(null)
+  const cardScale = 1.44
   // logoScale removed; logo is static again
 
   useEffect(()=>{
@@ -44,34 +45,46 @@ export default function App(){
     <div className="app-container">
       <Toolbar baselineOffset={baselineOffset} />
       <div className="main-content">
-        <CardArc onCardSelect={onCardSelect} baselineOffset={baselineOffset} onLogoRect={setLogoRect} />
-
-        <div id="window-container">
+        <CardArc onCardSelect={onCardSelect} baselineOffset={baselineOffset} onLogoRect={setLogoRect} cardScale={cardScale}>
           <InfoWindow
             type={windowType}
             data={typeof tarotCard === 'number' ? cardData[tarotCard] : undefined}
             show={isShown}
             style={(() => {
-              // If we have the logo's bounding rect, position the window so it is
-              // horizontally centered under the logo and placed just below it.
-              // The portal is fixed, so use viewport coords. We'll clamp to viewport edges.
-              if (!logoRect) return undefined
-              const winWidth = 280
-              const winHeight = Math.min(window.innerHeight * 0.5, 420) // approximate
-              const left = Math.max(10, Math.min(window.innerWidth - winWidth - 10, Math.round(logoRect.left + logoRect.width/2 - winWidth/2)))
-              const gap = 32
-              // place top just below the logo bottom, clamped so window stays on-screen
-              const desiredTop = Math.round(logoRect.bottom + gap)
-              const top = Math.max(10, Math.min(window.innerHeight - winHeight - 10, desiredTop))
-              return { left: left + 'px', top: top + 'px', right: 'auto' }
+              // Compute window size/position relative to the #cards-container
+              const baseCardH = 100
+              const winHeight = 350  //Math.round(baseCardH * cardScale * 1.6) // 1.6x card height
+              const width = 355 //Adjust to relative at some point
+              const styleObj = { ['--win-h']: winHeight + 'px', width: width + 'px' }
+              if (!logoRect) {
+                // center by percent if logo not yet measured
+                styleObj.left = '50%'
+                return styleObj
+              }
+              try {
+                const container = document.getElementById('cards-container')
+                if (container) {
+                  const crect = container.getBoundingClientRect()
+                  // center window on logo and place it slightly below the logo
+                  const leftPx = Math.round((logoRect.left + logoRect.width/2) - crect.left - (width/2))
+                  const topPx = Math.round(logoRect.bottom - crect.top + 50)
+                  styleObj.left = leftPx + 'px'
+                  styleObj.top = topPx + 'px'
+                } else {
+                  styleObj.left = '50%'
+                }
+              } catch (e) {
+                styleObj.left = '50%'
+              }
+              return styleObj
             })()}
             onClose={() => {
               setActiveWindow(null)
               setTarotCard(null)
             }}
           />
+        </CardArc>
+          </div>
         </div>
-      </div>
-    </div>
   )
 }

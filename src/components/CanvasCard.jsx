@@ -24,6 +24,16 @@ export default function CanvasCard({ draw, drawType, width = 60, height = 100, c
   }, [draw, drawType, width, height])
 
   return (
-    <canvas ref={ref} className={`tarot-card ${className}`} onClick={onClick} style={{position:'absolute',width:`${width}px`,height:`${height}px`, ...style}}></canvas>
+    <div className={`tarot-card flip-card ${className}`} style={{position:'absolute',width:`${width}px`,height:`${height}px`, ...style}} onClick={onClick}>
+      <div className="flip-card-inner">
+        <div className="flip-card-front">
+          <canvas ref={ref} className={`tarot-card-canvas`} style={{width:`${width}px`,height:`${height}px`, display:'block'}}></canvas>
+        </div>
+        <div className="flip-card-back" aria-hidden="true">
+          {/* Back face content - simple styled underside */}
+          <div className="card-back-content">✨</div>
+        </div>
+      </div>
+    </div>
   )
 }

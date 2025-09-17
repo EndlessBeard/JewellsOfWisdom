@@ -32,7 +32,7 @@ function drawShop(ctx){
   ctx.fillStyle='#ffffff'; ctx.font='bold 8px Arial'; ctx.fillText('SHOP',30,55); ctx.fillText('STORE',30,65)
 }
 
-export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2, logoScale = 1, onLogoRect, cardScale = 1.44 }){
+export default function CardArc({ children, onCardSelect = () => {}, baselineOffset = 0.2, logoScale = 1, onLogoRect, cardScale = 1.44 }){
   const containerRef = useRef(null)
   const [cards, setCards] = useState([])
   const [logoPos, setLogoPos] = useState({left: '50%', top: 200})
@@ -139,14 +139,17 @@ export default function CardArc({ onCardSelect = () => {}, baselineOffset = 0.2,
           <text x="46" y="52" textAnchor="middle" fontSize="18">💫</text>
         </svg>
       </div>
-      {cards.map((c,idx)=>(
+        {cards.map((c,idx)=>(
         <CanvasCard
           key={idx}
           drawType={c.drawType}
           style={{left:c.left+'px',top:c.top+'px', transform:`scale(${cardScale})`, transformOrigin:'center center'}}
           onClick={()=>onCardSelect(c.type)}
         />
-      ))}
+        ))}
+        {/* Render any children (e.g. InfoWindow) inside the same #cards-container so
+            absolute positioning aligns with measurements taken from this container. */}
+        {children}
     </div>
   )
 }
